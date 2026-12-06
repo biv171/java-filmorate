@@ -22,28 +22,28 @@ public class FriendshipDbStorage {
 
     public Collection<User> getFriendsList(long userId) {
         validateId(userId);
-        String QUERY_SELECT_ALL_FRIENDS = "SELECT id, email, login, name, birthday " +
+        String querySelectAllFriends = "SELECT id, email, login, name, birthday " +
             "FROM users " +
             "WHERE id IN (SELECT friend_id FROM friendships WHERE user_id = ?)";
-        return jdbc.query(QUERY_SELECT_ALL_FRIENDS, userRowMapper, userId);
+        return jdbc.query(querySelectAllFriends, userRowMapper, userId);
     }
 
     public Collection<User> getCommonFriends(long firstUserId, long secondUserId) {
         validateId(firstUserId);
         validateId(secondUserId);
-        String QUERY_SELECT_ALL_COMMOM_FRIENDS = "SELECT id, email, login, name, birthday " +
+        String querySelectAllCommonFriends = "SELECT id, email, login, name, birthday " +
             "FROM users " +
             "WHERE id IN (SELECT friend_id FROM friendships WHERE user_id IN (? , ?) " +
             "GROUP BY friend_id HAVING COUNT(id) > 1);";
-        return jdbc.query(QUERY_SELECT_ALL_COMMOM_FRIENDS, userRowMapper, firstUserId, secondUserId);
+        return jdbc.query(querySelectAllCommonFriends, userRowMapper, firstUserId, secondUserId);
     }
 
     public User addFriend(long userId, long friendId) {
         //Валидация идентификатора пользователя
         User user = validateId(userId);
         User friend = validateId(friendId);
-        String QUERY_AddFriend = "INSERT INTO friendships (user_id, friend_id) VALUES (?, ?);";
-        jdbc.update(QUERY_AddFriend, userId, friendId);
+        String queryAddFriend = "INSERT INTO friendships (user_id, friend_id) VALUES (?, ?);";
+        jdbc.update(queryAddFriend, userId, friendId);
         log.info("LOGGER Users: Пользователи {} и {} друзья!", user.getName(), friend.getName());
         return user;
     }
@@ -51,8 +51,8 @@ public class FriendshipDbStorage {
     public void deleteFriend(long userId, long friendId) {
         validateId(userId);
         validateId(friendId);
-        String QUERY_DeleteFriend = "DELETE FROM friendships WHERE user_id = ? AND friend_id = ?";
-        jdbc.update(QUERY_DeleteFriend, userId, friendId);
+        String queryDeleteFriend = "DELETE FROM friendships WHERE user_id = ? AND friend_id = ?";
+        jdbc.update(queryDeleteFriend, userId, friendId);
     }
 
     public User validateId(long userId) {

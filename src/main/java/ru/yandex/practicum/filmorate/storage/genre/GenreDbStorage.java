@@ -20,14 +20,14 @@ public class GenreDbStorage {
     private final GenreRowMapper genreRowMapper;
 
     public Collection<Genre> findAllGenre() {
-        String QUERY_FIND_ALL_GENRE = "SELECT id, name FROM genres ORDER BY name";
-        return jdbc.query(QUERY_FIND_ALL_GENRE, genreRowMapper);
+        String queryFindAllGenre = "SELECT id, name FROM genres ORDER BY name";
+        return jdbc.query(queryFindAllGenre, genreRowMapper);
     }
 
     public Optional<Genre> findGenreById(long id) {
-        String QUERY_SELECT_ID = "SELECT id, name FROM genres WHERE id = ?";
-        if (jdbc.query(QUERY_SELECT_ID, genreRowMapper, id).isEmpty())
+        String querySelectId = "SELECT id, name FROM genres WHERE id = ?";
+        if (jdbc.query(querySelectId, genreRowMapper, id).isEmpty())
             throw new NotFoundException("Такого id genre не существует");
-        return Optional.of(jdbc.query(QUERY_SELECT_ID, genreRowMapper, id).getFirst());
+        return Optional.of(jdbc.query(querySelectId, genreRowMapper, id).getFirst());
     }
 }

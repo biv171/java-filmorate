@@ -29,35 +29,35 @@ public class UserDbStorage implements UserStorage {
 
     @Override
     public Collection<User> findAll() {
-        String QUERY_SELECT_ALL = "SELECT id, email, login, name, birthday FROM users";
-        return jdbc.query(QUERY_SELECT_ALL, userRowMapper);
+        String querySelectAll = "SELECT id, email, login, name, birthday FROM users";
+        return jdbc.query(querySelectAll, userRowMapper);
     }
 
     @Override
     public Optional<User> findById(Long id) {
-        String QUERY_SELECT_ID = "SELECT id, email, login, name, birthday FROM users WHERE id = ?";
-        if (jdbc.query(QUERY_SELECT_ID, userRowMapper, id).isEmpty())
+        String querySelectId = "SELECT id, email, login, name, birthday FROM users WHERE id = ?";
+        if (jdbc.query(querySelectId, userRowMapper, id).isEmpty())
             throw new NotFoundException("Такого id user не существует");
-        return Optional.of(jdbc.query(QUERY_SELECT_ID, userRowMapper, id).getFirst());
+        return Optional.of(jdbc.query(querySelectId, userRowMapper, id).getFirst());
     }
 
     @Override
     public void delete(Long userId) {
         findById(userId);
-        String QUERY_DELETE_ID = "DELETE FROM users WHERE id = ?";
-        if (jdbc.update(QUERY_DELETE_ID, userId) == 0)
+        String queryDeleteId = "DELETE FROM users WHERE id = ?";
+        if (jdbc.update(queryDeleteId, userId) == 0)
             throw new NotFoundException("Такого id user не существует");
     }
 
     @Override
     public User create(User user) {
-        String QUERY_INSERT = "INSERT INTO users (email, login, name, birthday) VALUES (?, ?, ?, ?)";
+        String queryInsert = "INSERT INTO users (email, login, name, birthday) VALUES (?, ?, ?, ?)";
         GeneratedKeyHolder keyHolder = new GeneratedKeyHolder();
         //Валидация
         validate(user);
         jdbc.update(connection -> {
             PreparedStatement ps = connection
-                    .prepareStatement(QUERY_INSERT, Statement.RETURN_GENERATED_KEYS);
+                    .prepareStatement(queryInsert, Statement.RETURN_GENERATED_KEYS);
 
             ps.setString(1, user.getEmail());
             ps.setString(2, user.getLogin());
@@ -76,10 +76,10 @@ public class UserDbStorage implements UserStorage {
 
     @Override
     public User update(User user) {
-        String QUERY_UPDATE = "UPDATE users SET email = ?, login = ?, name = ?, birthday = ? WHERE id = ?";
+        String queryUpdate = "UPDATE users SET email = ?, login = ?, name = ?, birthday = ? WHERE id = ?";
         //Валидация
         validate(user);
-        int rowsUpdated = jdbc.update(QUERY_UPDATE, user.getEmail(), user.getLogin(), user.getName(),
+        int rowsUpdated = jdbc.update(queryUpdate, user.getEmail(), user.getLogin(), user.getName(),
                 Date.valueOf(user.getBirthday()), user.getId());
         if (rowsUpdated == 0)
             throw new NotFoundException("Такого id user не существует");

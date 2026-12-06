@@ -29,23 +29,23 @@ public class FilmDbStorage implements FilmStorage {
 
     @Override
     public Collection<Film> findAll() {
-        String QUERY_SELECT_ALL =
+        String querySelectAll =
                 "SELECT f.id, f.name, f.description, f.release_date, f.duration, f.mpa_id, m.name AS mpa_name " +
                 "FROM films f " +
                 "LEFT JOIN mpa m ON m.id = f.mpa_id";
-        return jdbc.query(QUERY_SELECT_ALL, filmRowMapper);
+        return jdbc.query(querySelectAll, filmRowMapper);
     }
 
     @Override
     public Optional<Film> findById(long id) {
         Film film;
-        String QUERY_SELECT_ID =
+        String querySelectId =
                 "SELECT f.id, f.name, f.description, f.release_date, f.duration, f.mpa_id, m.name as mpa_name " +
                 "FROM films f " +
                 "LEFT JOIN mpa m ON m.id = f.mpa_id " +
                 "WHERE f.id = ?";
         try {
-            film = jdbc.queryForObject(QUERY_SELECT_ID, filmRowMapper, id);
+            film = jdbc.queryForObject(querySelectId, filmRowMapper, id);
         } catch (EmptyResultDataAccessException e) {
             throw new NotFoundException("Такого id film не существует");
         }
@@ -58,11 +58,11 @@ public class FilmDbStorage implements FilmStorage {
     }
 
     private Set<Genre> getGenres(Long filmId) {
-        String QUERY_SELECT_GENRE = "SELECT g.id, g.name FROM film_genres fg " +
+        String querySelectGenre = "SELECT g.id, g.name FROM film_genres fg " +
                 "JOIN genres g ON g.id = fg.genre_id " +
                 "WHERE fg.film_id = ? ORDER BY g.id";
         List<Genre> genresList = jdbc.query(
-                QUERY_SELECT_GENRE,
+                querySelectGenre,
                 (rs, rowNum) -> {
                     Genre genre = new Genre();
                     genre.setId(rs.getLong("id"));
@@ -75,9 +75,9 @@ public class FilmDbStorage implements FilmStorage {
     }
 
     private Set<Long> getLikes(Long filmId) {
-        String QUERY_SELECT_Likes ="SELECT user_id FROM film_likes WHERE film_id = ? ORDER BY user_id ";
+        String querySelectLikes ="SELECT user_id FROM film_likes WHERE film_id = ? ORDER BY user_id ";
         List<Long> userIds = jdbc.query(
-                QUERY_SELECT_Likes,
+                querySelectLikes,
                 (rs, rowNum) -> rs.getLong("user_id"),
                 filmId
         );
@@ -86,12 +86,12 @@ public class FilmDbStorage implements FilmStorage {
 
     @Override
     public Film create(Film film) {
-        String QUERY_INSERT_FILM = "INSERT INTO films (name, description, release_date, duration, mpa_id) " +
+        String queryInsertFilm = "INSERT INTO films (name, description, release_date, duration, mpa_id) " +
                 "VALUES (?, ?, ?, ?, ?)";
         GeneratedKeyHolder keyHolder = new GeneratedKeyHolder();
         validate(film);
         jdbc.update(connection -> {
-            PreparedStatement ps = connection.prepareStatement(QUERY_INSERT_FILM, Statement.RETURN_GENERATED_KEYS);
+            PreparedStatement ps = connection.prepareStatement(queryInsertFilm, Statement.RETURN_GENERATED_KEYS);
             ps.setString(1, film.getName());
             ps.setString(2, film.getDescription());
             ps.setDate(3, Date.valueOf(film.getReleaseDate()));
@@ -131,7 +131,7 @@ public class FilmDbStorage implements FilmStorage {
     }
 
     public Collection<Film> displayPopularFilms(int count) {
-        String QUERY_TOP_FILMS =
+        String queryTopFilms =
             "SELECT f.id, f.name, f.description, f.release_date, f.duration, f.mpa_id, m.name AS mpa_name, " +
             "COUNT(l.user_id) AS likesCount " +
             "FROM films f " +
@@ -139,18 +139,18 @@ public class FilmDbStorage implements FilmStorage {
             "GROUP BY f.id, f.name, f.description, f.release_date, f.duration, f.mpa_id, m.name " +
             "ORDER BY likesCount DESC, f.id DESC " +
             "LIMIT ?";
-        return jdbc.query(QUERY_TOP_FILMS, filmRowMapper, count);
+        return jdbc.query(queryTopFilms, filmRowMapper, count);
     }
 
     @Override
     public Film update(Film film) {
-        String QUERY_UPDATE_FILM =
+        String queryUpdateFilm =
                 "UPDATE films " +
                 "SET name = ?, description = ?, release_date = ?, duration = ?, mpa_id = ? " +
                 "WHERE id = ?";
         //Валидация
         validate(film);
-        int rowsUpdated = jdbc.update(QUERY_UPDATE_FILM, film.getName(), film.getDescription(),
+        int rowsUpdated = jdbc.update(queryUpdateFilm, film.getName(), film.getDescription(),
                 Date.valueOf(film.getReleaseDate()), film.getDuration(), film.getMpa().getId(), film.getId());
         if (rowsUpdated == 0)
             throw new NotFoundException("Такого id film не существует");
@@ -164,8 +164,8 @@ public class FilmDbStorage implements FilmStorage {
     @Override
     public void delete(Film film) {
         findById(film.getId());
-        String QUERY_DELETE_ID_FILM = "DELETE FROM films WHERE id = ?";
-        if (jdbc.update(QUERY_DELETE_ID_FILM, film.getId()) == 0)
+        String queryDeleteIdFilm = "DELETE FROM films WHERE id = ?";
+        if (jdbc.update(queryDeleteIdFilm, film.getId()) == 0)
             throw new NotFoundException("Такого id film не существует");
     }
 

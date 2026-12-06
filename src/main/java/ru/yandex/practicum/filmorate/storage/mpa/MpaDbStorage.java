@@ -21,14 +21,14 @@ public class MpaDbStorage {
     private final MpaRowMapper mpaRowMapper;
 
     public Collection<Mpa> findMpaAll() {
-        String QUERY_FIND_ALL_MPA = "SELECT id, name FROM mpa ORDER BY name";
-        return jdbc.query(QUERY_FIND_ALL_MPA, mpaRowMapper);
+        String queryFindAllMpa = "SELECT id, name FROM mpa ORDER BY name";
+        return jdbc.query(queryFindAllMpa, mpaRowMapper);
     }
 
     public Optional<Mpa> findMpaById(long id) {
-        String QUERY_SELECT_ID = "SELECT id, name FROM mpa WHERE id = ?";
-        if (jdbc.query(QUERY_SELECT_ID, mpaRowMapper, id).isEmpty())
+        String querySelectId = "SELECT id, name FROM mpa WHERE id = ?";
+        if (jdbc.query(querySelectId, mpaRowMapper, id).isEmpty())
             throw new NotFoundException("Такого id mpa не существует");
-        return Optional.of(jdbc.query(QUERY_SELECT_ID, mpaRowMapper, id).getFirst());
+        return Optional.of(jdbc.query(querySelectId, mpaRowMapper, id).getFirst());
     }
 }
