@@ -13,9 +13,11 @@ public interface FilmStorage {
 
     Film update(Film film);
 
-    Film delete(Film film);
+    void delete(Film film);
 
     void validate(Film film);
 
     Film validateId(long filmId);
+
+    Collection<Film> displayPopularFilms(int count);
 }

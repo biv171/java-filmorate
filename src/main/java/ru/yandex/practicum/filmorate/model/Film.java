@@ -11,8 +11,10 @@ public class Film implements Comparable<Film> {
     String name = "";
     String description = "";
     LocalDate releaseDate = LocalDate.of(1000,10,10);
-    Integer duration = 0;
+    Long duration;
     Set<Long> smiles = new HashSet<>();
+    Set<Genre> genres = new HashSet<>();
+    Mpa mpa;
 
     public int countOfSmiles() {
         return getSmiles().size();
@@ -20,6 +22,6 @@ public class Film implements Comparable<Film> {
 
     @Override
     public int compareTo(Film film) {
-        return Integer.compare(countOfSmiles(), film.countOfSmiles());
+        return Integer.compare(film.countOfSmiles(), this.countOfSmiles());
     }
 }
