@@ -75,7 +75,7 @@ public class FilmDbStorage implements FilmStorage {
     }
 
     private Set<Long> getLikes(Long filmId) {
-        String querySelectLikes ="SELECT user_id FROM film_likes WHERE film_id = ? ORDER BY user_id ";
+        String querySelectLikes = "SELECT user_id FROM film_likes WHERE film_id = ? ORDER BY user_id ";
         List<Long> userIds = jdbc.query(
                 querySelectLikes,
                 (rs, rowNum) -> rs.getLong("user_id"),
