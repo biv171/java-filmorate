@@ -1,12 +1,11 @@
 package ru.yandex.practicum.filmorate;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.autoconfigure.jdbc.JdbcTest;
 import org.springframework.context.annotation.Import;
 import ru.yandex.practicum.filmorate.exception.ValidationException;
 import ru.yandex.practicum.filmorate.model.Film;
@@ -16,17 +15,17 @@ import ru.yandex.practicum.filmorate.model.User;
 import ru.yandex.practicum.filmorate.storage.film.FilmDbStorage;
 import ru.yandex.practicum.filmorate.storage.film.FilmRowMapper;
 import ru.yandex.practicum.filmorate.storage.user.UserDbStorage;
+import ru.yandex.practicum.filmorate.storage.user.UserRowMapper;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
-
-@SpringBootTest
+@JdbcTest
 @AutoConfigureTestDatabase
-@Import({FilmDbStorage.class, FilmRowMapper.class})
+@Import({FilmDbStorage.class, FilmRowMapper.class, UserDbStorage.class, UserRowMapper.class})
 public class FilmDbStorageTest {
     @Autowired
     private FilmDbStorage filmStorage;
@@ -40,7 +39,7 @@ public class FilmDbStorageTest {
         for (int i = 1; i <= 3; i++) {
             Film newFilm = new Film();
             newFilm.setName("filmName" + i + "@test.ru");
-            newFilm.setDuration(Long.valueOf(i + 100));
+            newFilm.setDuration((long) (i + 100));
             newFilm.setDescription("Test Film Descriptions " + i);
             newFilm.setReleaseDate(LocalDate.of(1990, 1, i));
 
@@ -64,14 +63,6 @@ public class FilmDbStorageTest {
         }
     }
 
-    @AfterEach
-    void endStep() {
-        Collection<Film> films = filmStorage.findAll();
-        for (Film film : films) {
-            filmStorage.delete(film);
-        }
-    }
-
     @Test
     void mustReturnAllFilms() {
         assertEquals(3, filmStorage.findAll().size());
@@ -81,7 +72,7 @@ public class FilmDbStorageTest {
     public void mustReturnFilmId() {
         Film newFilm = new Film();
         newFilm.setName("Terminator");
-        newFilm.setDuration(Long.valueOf(90));
+        newFilm.setDuration(90L);
         newFilm.setDescription("Test Film Descriptions Terminator ");
         newFilm.setReleaseDate(LocalDate.of(1991, 12, 1));
         Mpa mpa = new Mpa();
@@ -111,7 +102,7 @@ public class FilmDbStorageTest {
     public void mustUpdateFilmId() {
         Film newFilm = new Film();
         newFilm.setName("Terminator");
-        newFilm.setDuration(Long.valueOf(90));
+        newFilm.setDuration(90L);
         newFilm.setDescription("Test Film Descriptions Terminator ");
         newFilm.setReleaseDate(LocalDate.of(1991, 12, 1));
         Mpa mpa = new Mpa();
@@ -120,7 +111,7 @@ public class FilmDbStorageTest {
         newFilm.setMpa(mpa);
         filmStorage.create(newFilm);
 
-        newFilm.setReleaseDate(LocalDate.of(1992, 03, 10));
+        newFilm.setReleaseDate(LocalDate.of(1992, 3, 10));
         newFilm.setDescription("I'll be back Baby");
         newFilm.setName("Terminator2");
 
@@ -128,7 +119,7 @@ public class FilmDbStorageTest {
 
         assertEquals("I'll be back Baby", newFilm.getDescription());
         assertEquals("Terminator2", newFilm.getName());
-        assertEquals(LocalDate.of(1992, 03, 10), newFilm.getReleaseDate());
+        assertEquals(LocalDate.of(1992, 3, 10), newFilm.getReleaseDate());
     }
 
     @Test
@@ -221,7 +212,7 @@ public class FilmDbStorageTest {
 
     @Test
     public void mustDisplayPopularFilms() {
-        List<Film> films = new ArrayList<>();
+        ArrayList<Film> films = new ArrayList<>();
 
         // Очищаем базу от предыдущих данных
         Collection<User> users = userStorage.findAll();
@@ -321,13 +312,10 @@ public class FilmDbStorageTest {
         newFilm.setDuration(120L);
 
         //Иммитируем описание в 201 символ
-        StringBuilder string201 = new StringBuilder();
-        for (int i = 0; i < 41; i++) {
-            string201.append("ABCDE");
-        }
+        String string201 = "ABCDE".repeat(41);
 
         newFilm.setName("Marko Polo");
-        newFilm.setDescription(string201.toString());
+        newFilm.setDescription(string201);
 
         ValidationException e = Assertions.assertThrows(
                 ValidationException.class,
@@ -365,7 +353,7 @@ public class FilmDbStorageTest {
 
         newFilm.setName("Marko Polo");
         newFilm.setReleaseDate(LocalDate.of(1895, 12, 28));
-        newFilm.setDuration(Long.valueOf(-100));
+        newFilm.setDuration((long) -100);
 
         ValidationException e = Assertions.assertThrows(
                 ValidationException.class,

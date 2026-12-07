@@ -33,7 +33,13 @@ public class FilmDbStorage implements FilmStorage {
                 "SELECT f.id, f.name, f.description, f.release_date, f.duration, f.mpa_id, m.name AS mpa_name " +
                 "FROM films f " +
                 "LEFT JOIN mpa m ON m.id = f.mpa_id";
-        return jdbc.query(querySelectAll, filmRowMapper);
+        Collection<Film> films = jdbc.query(querySelectAll, filmRowMapper);
+        //Добавляем жанры/лайки
+        for(Film film: films) {
+            film.setGenres(getGenres(film.getId()));
+            film.setSmiles(getLikes(film.getId()));
+        }
+        return films;
     }
 
     @Override
@@ -50,7 +56,7 @@ public class FilmDbStorage implements FilmStorage {
             throw new NotFoundException("Такого id film не существует");
         }
 
-        //Добавляем жанры
+        //Добавляем жанры/лайки
         film.setGenres(getGenres(id));
         film.setSmiles(getLikes(id));
 
@@ -139,7 +145,12 @@ public class FilmDbStorage implements FilmStorage {
             "GROUP BY f.id, f.name, f.description, f.release_date, f.duration, f.mpa_id, m.name " +
             "ORDER BY likesCount DESC, f.id DESC " +
             "LIMIT ?";
-        return jdbc.query(queryTopFilms, filmRowMapper, count);
+        Collection<Film> films = jdbc.query(queryTopFilms, filmRowMapper, count);
+        for(Film film: films) {
+            film.setGenres(getGenres(film.getId()));
+            film.setSmiles(getLikes(film.getId()));
+        }
+        return films;
     }
 
     @Override

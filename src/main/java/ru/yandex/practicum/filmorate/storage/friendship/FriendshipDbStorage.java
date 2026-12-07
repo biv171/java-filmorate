@@ -15,11 +15,12 @@ import java.util.Optional;
 @Slf4j
 @Repository("friendsShipDbStorage")
 @RequiredArgsConstructor
-public class FriendshipDbStorage {
+public class FriendshipDbStorage implements FriendshipStorage {
     private final JdbcTemplate jdbc;
     private final UserRowMapper userRowMapper;
     private final UserDbStorage userDbStorage;
 
+    @Override
     public Collection<User> getFriendsList(long userId) {
         validateId(userId);
         String querySelectAllFriends = "SELECT id, email, login, name, birthday " +
@@ -28,6 +29,7 @@ public class FriendshipDbStorage {
         return jdbc.query(querySelectAllFriends, userRowMapper, userId);
     }
 
+    @Override
     public Collection<User> getCommonFriends(long firstUserId, long secondUserId) {
         validateId(firstUserId);
         validateId(secondUserId);
@@ -38,6 +40,7 @@ public class FriendshipDbStorage {
         return jdbc.query(querySelectAllCommonFriends, userRowMapper, firstUserId, secondUserId);
     }
 
+    @Override
     public User addFriend(long userId, long friendId) {
         //Валидация идентификатора пользователя
         User user = validateId(userId);
@@ -48,6 +51,7 @@ public class FriendshipDbStorage {
         return user;
     }
 
+    @Override
     public void deleteFriend(long userId, long friendId) {
         validateId(userId);
         validateId(friendId);
@@ -55,6 +59,7 @@ public class FriendshipDbStorage {
         jdbc.update(queryDeleteFriend, userId, friendId);
     }
 
+    @Override
     public User validateId(long userId) {
         Optional<User> user = userDbStorage.findById(userId);
         if (user.isEmpty()) {

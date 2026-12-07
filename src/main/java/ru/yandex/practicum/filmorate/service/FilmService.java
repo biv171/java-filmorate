@@ -8,8 +8,8 @@ import ru.yandex.practicum.filmorate.model.Genre;
 import ru.yandex.practicum.filmorate.model.Mpa;
 import ru.yandex.practicum.filmorate.model.User;
 import ru.yandex.practicum.filmorate.storage.film.FilmStorage;
-import ru.yandex.practicum.filmorate.storage.genre.GenreDbStorage;
-import ru.yandex.practicum.filmorate.storage.mpa.MpaDbStorage;
+import ru.yandex.practicum.filmorate.storage.genre.GenreStorage;
+import ru.yandex.practicum.filmorate.storage.mpa.MpaStorage;
 import ru.yandex.practicum.filmorate.storage.user.UserStorage;
 import java.util.Collection;
 import java.util.Optional;
@@ -21,8 +21,8 @@ import java.util.Optional;
 public class FilmService {
     private final FilmStorage filmStorage;
     private final UserStorage userStorage;
-    private final MpaDbStorage mpaDbStorage;
-    private final GenreDbStorage genreDbStorage;
+    private final MpaStorage mpaStorage;
+    private final GenreStorage genreStorage;
 
     public Collection<Film> findAll() {
         return filmStorage.findAll();
@@ -33,11 +33,11 @@ public class FilmService {
     }
 
     public Optional<Mpa> findMpaById(long mpaId) {
-        return mpaDbStorage.findMpaById(mpaId);
+        return mpaStorage.findMpaById(mpaId);
     }
 
     public Optional<Genre> findGenreById(long genreId) {
-        return genreDbStorage.findGenreById(genreId);
+        return genreStorage.findGenreById(genreId);
     }
 
     public Film create(Film film) {

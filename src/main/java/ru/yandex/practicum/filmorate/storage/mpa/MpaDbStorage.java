@@ -16,7 +16,7 @@ import java.util.Optional;
 @Repository("mpaDbStorage")
 @Primary
 @RequiredArgsConstructor
-public class MpaDbStorage {
+public class MpaDbStorage implements MpaStorage {
     private final JdbcTemplate jdbc;
     private final MpaRowMapper mpaRowMapper;
 

@@ -4,7 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import ru.yandex.practicum.filmorate.model.Genre;
-import ru.yandex.practicum.filmorate.storage.genre.GenreDbStorage;
+import ru.yandex.practicum.filmorate.storage.genre.GenreStorage;
 import java.util.Collection;
 import java.util.Optional;
 
@@ -13,13 +13,13 @@ import java.util.Optional;
 @Service
 @RequiredArgsConstructor
 public class GenreService {
-    private final GenreDbStorage genreDbStorage;
+    private final GenreStorage genreStorage;
 
     public Collection<Genre> findAllGenre() {
-        return genreDbStorage.findAllGenre();
+        return genreStorage.findAllGenre();
     }
 
     public Optional<Genre> findGenreById(long id) {
-        return genreDbStorage.findGenreById(id);
+        return genreStorage.findGenreById(id);
     }
 }

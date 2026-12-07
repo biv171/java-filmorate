@@ -1,12 +1,11 @@
 package ru.yandex.practicum.filmorate;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.autoconfigure.jdbc.JdbcTest;
 import org.springframework.context.annotation.Import;
 import ru.yandex.practicum.filmorate.exception.ValidationException;
 import ru.yandex.practicum.filmorate.model.User;
@@ -19,7 +18,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
-@SpringBootTest
+@JdbcTest
 @AutoConfigureTestDatabase
 @Import({UserDbStorage.class, UserRowMapper.class})
 class UserDbStorageTest {
@@ -36,14 +35,6 @@ class UserDbStorageTest {
             newUser.setName("Test User " + i);
             newUser.setBirthday(LocalDate.of(1990, 1, i));
             userStorage.create(newUser);
-        }
-    }
-
-    @AfterEach
-    void endStep() {
-        Collection<User> users = userStorage.findAll();
-        for (User user : users) {
-            userStorage.delete(user.getId());
         }
     }
 

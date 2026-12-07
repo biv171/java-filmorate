@@ -15,7 +15,7 @@ import java.util.Optional;
 @Repository("genreDbStorage")
 @Primary
 @RequiredArgsConstructor
-public class GenreDbStorage {
+public class GenreDbStorage implements GenreStorage {
     private final JdbcTemplate jdbc;
     private final GenreRowMapper genreRowMapper;
 
