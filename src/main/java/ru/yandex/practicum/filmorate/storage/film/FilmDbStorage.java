@@ -35,7 +35,7 @@ public class FilmDbStorage implements FilmStorage {
                 "LEFT JOIN mpa m ON m.id = f.mpa_id";
         Collection<Film> films = jdbc.query(querySelectAll, filmRowMapper);
         //Добавляем жанры/лайки
-        for(Film film: films) {
+        for (Film film: films) {
             film.setGenres(getGenres(film.getId()));
             film.setSmiles(getLikes(film.getId()));
         }
@@ -146,7 +146,7 @@ public class FilmDbStorage implements FilmStorage {
             "ORDER BY likesCount DESC, f.id DESC " +
             "LIMIT ?";
         Collection<Film> films = jdbc.query(queryTopFilms, filmRowMapper, count);
-        for(Film film: films) {
+        for (Film film: films) {
             film.setGenres(getGenres(film.getId()));
             film.setSmiles(getLikes(film.getId()));
         }
