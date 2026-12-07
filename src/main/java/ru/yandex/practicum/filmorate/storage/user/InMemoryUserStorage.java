@@ -18,8 +18,8 @@ public class InMemoryUserStorage implements UserStorage {
     private final LocalDate nowDateTime = LocalDate.now();
 
     @Override
-    public Map<Long, User> findAll() {
-        return users;
+    public Collection<User> findAll() {
+        return users.values();
     }
 
     public Optional<User> findById(Long id) {
@@ -27,13 +27,10 @@ public class InMemoryUserStorage implements UserStorage {
     }
 
     @Override
-    public Optional<User> delete(User user) {
-        for (Map.Entry<Long, User> entry : users.entrySet()) {
-            if (user.equals(entry.getValue())) {
-                users.remove(entry.getKey());
-            }
-        }
-        return Optional.ofNullable(user);
+    public void delete(Long id) {
+        if (users.get(id) == null)
+            throw new NotFoundException("Такого id user не существует");
+        users.remove(id);
     }
 
     @Override

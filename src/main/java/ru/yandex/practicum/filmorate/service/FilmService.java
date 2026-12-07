@@ -4,12 +4,14 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import ru.yandex.practicum.filmorate.model.Film;
+import ru.yandex.practicum.filmorate.model.Genre;
+import ru.yandex.practicum.filmorate.model.Mpa;
 import ru.yandex.practicum.filmorate.model.User;
 import ru.yandex.practicum.filmorate.storage.film.FilmStorage;
+import ru.yandex.practicum.filmorate.storage.genre.GenreStorage;
+import ru.yandex.practicum.filmorate.storage.mpa.MpaStorage;
 import ru.yandex.practicum.filmorate.storage.user.UserStorage;
-
 import java.util.Collection;
-import java.util.Comparator;
 import java.util.Optional;
 
 
@@ -19,6 +21,8 @@ import java.util.Optional;
 public class FilmService {
     private final FilmStorage filmStorage;
     private final UserStorage userStorage;
+    private final MpaStorage mpaStorage;
+    private final GenreStorage genreStorage;
 
     public Collection<Film> findAll() {
         return filmStorage.findAll();
@@ -28,7 +32,19 @@ public class FilmService {
         return filmStorage.findById(filmId);
     }
 
+    public Optional<Mpa> findMpaById(long mpaId) {
+        return mpaStorage.findMpaById(mpaId);
+    }
+
+    public Optional<Genre> findGenreById(long genreId) {
+        return genreStorage.findGenreById(genreId);
+    }
+
     public Film create(Film film) {
+        findMpaById(film.getMpa().getId());
+        for (Genre genre: film.getGenres()) {
+            findGenreById(genre.getId());
+        }
         return filmStorage.create(film);
     }
 
@@ -37,7 +53,7 @@ public class FilmService {
     }
 
     public Collection<Film> displayTop10PopularFilms(int count) {
-        return filmStorage.findAll().stream().sorted(Comparator.reverseOrder()).limit(count).toList();
+        return filmStorage.displayPopularFilms(count);
     }
 
     public Film addFilmSmile(long filmId, long userId) {
@@ -45,6 +61,7 @@ public class FilmService {
         Film film = filmStorage.validateId(filmId);
         User user = userStorage.validateId(userId);
         film.getSmiles().add(userId);
+        filmStorage.update(film);
         log.info("LOGGER Films: Фильму {} поставлен лайк от пользователя {}!", film.getName(), user.getName());
         return film;
     }

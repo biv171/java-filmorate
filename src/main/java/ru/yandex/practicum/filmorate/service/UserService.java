@@ -4,32 +4,24 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import ru.yandex.practicum.filmorate.model.User;
+import ru.yandex.practicum.filmorate.storage.friendship.FriendshipStorage;
 import ru.yandex.practicum.filmorate.storage.user.UserStorage;
-
-import java.util.Collection;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Collectors;
+import java.util.*;
 
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserService {
-
     private final UserStorage userStorage;
+    private final FriendshipStorage friendshipStorage;
 
     public Collection<User> findAll() {
-        return userStorage.findAll().values();
+        return userStorage.findAll();
     }
 
     public Optional<User> findById(Long id) {
         return userStorage.findById(id);
-    }
-
-    public Collection<User> getFriendsList(long userId) {
-        return userStorage.getFriendsList(userId);
     }
 
     public User create(User user) {
@@ -40,42 +32,23 @@ public class UserService {
         return userStorage.update(user);
     }
 
+    public void delete(Long userId) {
+        userStorage.delete(userId);
+    }
+
+    public Collection<User> getFriendsList(long userId) {
+        return friendshipStorage.getFriendsList(userId);
+    }
+
     public Collection<User> getCommonFriends(long firstUserId, long secondUserId) {
-        //Валидация идентификатора пользователя
-        User firstUser = userStorage.validateId(firstUserId);
-        User secondUser = userStorage.validateId(secondUserId);
-
-        Set<Long> firstUserFriends = firstUser.getFriends();
-        Set<Long> secondUserFriends = secondUser.getFriends();
-
-        Set<Long> commonFriendsId = firstUserFriends.stream()
-                .filter(secondUserFriends::contains)
-                .collect(Collectors.toSet());
-
-        return userStorage.findAll().entrySet().stream()
-                .filter(entry -> commonFriendsId.contains(entry.getKey()))
-                .map(Map.Entry::getValue)
-                .collect(Collectors.toList());
+        return friendshipStorage.getCommonFriends(firstUserId, secondUserId);
     }
 
-    public User addFriend(long firstUserId, long secondUserId) {
-        //Валидация идентификатора пользователя
-        User firstUser = userStorage.validateId(firstUserId);
-        User secondUser = userStorage.validateId(secondUserId);
-
-        firstUser.getFriends().add(secondUserId);
-        secondUser.getFriends().add(firstUserId);
-        log.info("LOGGER Users: Пользователи {} и {} друзья!", firstUser.getName(), secondUser.getName());
-        return firstUser;
+    public User addFriend(long userId, long friendId) {
+        return friendshipStorage.addFriend(userId, friendId);
     }
 
-    public User deleteFriend(long firstUserId, long secondUserId) {
-        //Валидация идентификатора пользователя
-        User firstUser = userStorage.validateId(firstUserId);
-        User secondUser = userStorage.validateId(secondUserId);
-
-        firstUser.getFriends().remove(secondUserId);
-        secondUser.getFriends().remove(firstUserId);
-        return firstUser;
+    public void deleteFriend(long userId, long friendId) {
+        friendshipStorage.deleteFriend(userId, friendId);
     }
 }

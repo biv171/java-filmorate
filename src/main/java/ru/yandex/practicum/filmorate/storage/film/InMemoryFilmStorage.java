@@ -30,13 +30,12 @@ public class InMemoryFilmStorage implements FilmStorage {
     }
 
     @Override
-    public Film delete(Film film) {
+    public void delete(Film film) {
         for (Map.Entry<Long, Film> entry : films.entrySet()) {
             if (film.equals(entry.getValue())) {
                 films.remove(entry.getKey());
             }
         }
-        return film;
     }
 
     @Override
@@ -102,6 +101,11 @@ public class InMemoryFilmStorage implements FilmStorage {
             throw new ValidationException("Продолжительность фильма должна быть положительным числом!");
         }
         log.info("LOGGER Films: валидация данных SUCCESS");
+    }
+
+    @Override
+    public Collection<Film> displayPopularFilms(int count) {
+        return null;
     }
 
     @Override
